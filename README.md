@@ -24,12 +24,18 @@ Freefall is an open-source voice and screen agent for Windows, macOS and Linux. 
 
 This repository is my Windows build of Freefall: a native Windows desktop app (`Freefall.exe`) and an EXE installer made with Inno Setup 6.
 
-## Download for Windows
+## Download
 
-**Version 0.3.0 — Windows x64**
+**Version 0.3.0 — Windows x64, macOS (Apple silicon) and Linux x86_64**
 
 <a href="https://github.com/mohammad-sheikh-shahinur-rahman/Freefall/releases/latest/download/Freefall-Setup-0.3.0-x64.exe">
-  <img src="https://img.shields.io/badge/Download-Freefall%20Setup%20for%20Windows%20(EXE)-0078D4?style=for-the-badge&logo=windows" alt="Download Freefall Setup for Windows (EXE)">
+  <img src="https://img.shields.io/badge/Download-Windows%20Setup%20(EXE)-0078D4?style=for-the-badge&logo=windows" alt="Download Freefall Setup for Windows (EXE)">
+</a>
+<a href="https://github.com/mohammad-sheikh-shahinur-rahman/Freefall/releases/latest/download/Freefall-macOS.dmg">
+  <img src="https://img.shields.io/badge/Download-macOS%20(DMG)-000000?style=for-the-badge&logo=apple" alt="Download Freefall for macOS (DMG)">
+</a>
+<a href="https://github.com/mohammad-sheikh-shahinur-rahman/Freefall/releases/latest/download/Freefall-linux-x86_64.AppImage">
+  <img src="https://img.shields.io/badge/Download-Linux%20(AppImage)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download Freefall for Linux (AppImage)">
 </a>
 
 [All releases](https://github.com/mohammad-sheikh-shahinur-rahman/Freefall/releases) · [SHA-256 checksums](https://github.com/mohammad-sheikh-shahinur-rahman/Freefall/releases/latest)
@@ -132,10 +138,10 @@ A run with `--text` prints the hosted services the brain reports and waits for E
 
 ## Other platforms
 
-The same repository also contains the macOS app (`app/`, Swift) and the Linux client and AppImage build (`clients/linux/`). Both are in preview.
+The same repository also contains the macOS app (`app/`, Swift) and the Linux client and AppImage build (`clients/linux/`). Both are in preview and are on the [releases page](https://github.com/mohammad-sheikh-shahinur-rahman/Freefall/releases/latest).
 
-- **macOS:** macOS 14 or later on Apple silicon. Build with `make app` (needs the Command Line Tools and Python 3.11+ or `uv`). Intel Macs are not supported.
-- **Linux:** x86_64 AppImage, built with `clients/linux/packaging/build-appimage.sh`.
+- **macOS:** download `Freefall-macOS.dmg` (macOS 14 or later on Apple silicon). Open the DMG and drag Freefall to Applications. The app is not notarized yet, so on first open use **System Settings > Privacy & Security > Open Anyway**. Build from source with `make app` (needs the Command Line Tools and Python 3.11+ or `uv`). Intel Macs are not supported.
+- **Linux:** download `Freefall-linux-x86_64.AppImage`, run `chmod +x Freefall-linux-x86_64.AppImage` and start it. It needs X11 or Wayland. Build from source with `clients/linux/packaging/build-appimage.sh`.
 
 ## Safety and privacy
 
