@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Freefall design tokens, dark mode (see Light.xaml for the notes). -->
+    <SolidColorBrush x:Key="Ink" Color="#F3F4F7" />
+    <SolidColorBrush x:Key="Ink2" Color="#A4A9B5" />
+    <SolidColorBrush x:Key="Ink3" Color="#8F95A3" />
+    <SolidColorBrush x:Key="Surface" Color="#1D1F26" />
+    <SolidColorBrush x:Key="SurfaceSunken" Color="#15171C" />
+    <SolidColorBrush x:Key="Card" Color="#15171C" />
+    <SolidColorBrush x:Key="Canopy" Color="#FF7246" />
+    <SolidColorBrush x:Key="CanopyHi" Color="#FF9C73" />
+    <SolidColorBrush x:Key="CanopyDeep" Color="#F0582B" />
+    <SolidColorBrush x:Key="CanopySoft" Color="#29FF7246" />
+    <SolidColorBrush x:Key="CanopyText" Color="#FF9A78" />
+    <SolidColorBrush x:Key="Sky" Color="#8DB8FF" />
+    <SolidColorBrush x:Key="Hold" Color="#FFBB2E" />
+    <SolidColorBrush x:Key="HoldDeep" Color="#FFC64F" />
+    <SolidColorBrush x:Key="Cutaway" Color="#FF5577" />
+    <SolidColorBrush x:Key="CutawaySoft" Color="#29FF5577" />
+    <SolidColorBrush x:Key="HoldSoft" Color="#29FFBB2E" />
+    <SolidColorBrush x:Key="SkySoft" Color="#297EAFFF" />
+    <SolidColorBrush x:Key="Landed" Color="#38C98B" />
+    <SolidColorBrush x:Key="LandedSoft" Color="#2938C98B" />
+    <SolidColorBrush x:Key="Hairline" Color="#17FFFFFF" />
+    <SolidColorBrush x:Key="HairlineStrong" Color="#29FFFFFF" />
+    <SolidColorBrush x:Key="Placeholder" Color="#7E8593" />
+    <SolidColorBrush x:Key="Selection" Color="#66FF7246" />
+    <SolidColorBrush x:Key="ActionText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="MenuFlyout" Color="#24262E" />
+    <LinearGradientBrush x:Key="DropGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF9A6A" Offset="0" />
+        <GradientStop Color="#FF6A35" Offset="0.55" />
+        <GradientStop Color="#E8532B" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#CF4215" Offset="0" />
+        <GradientStop Color="#BE3A10" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

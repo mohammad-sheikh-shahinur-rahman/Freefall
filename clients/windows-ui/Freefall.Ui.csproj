@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Freefall</AssemblyName>
+    <RootNamespace>Freefall.Ui</RootNamespace>
+    <ApplicationIcon>Assets\freefall.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.3.0</Version>
+    <Product>Freefall</Product>
+    <AssemblyTitle>Freefall for Windows</AssemblyTitle>
+    <Description>Freefall desktop app for Windows: ask, pick a mode, watch what the agent does.</Description>
+    <Company>Freefall contributors</Company>
+    <Copyright>MIT License</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- ThemeMode (WPF Fluent theme, .NET 9+) is marked "evaluation" by the SDK; we use it for built-in controls only. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\freefall.ico" />
+  </ItemGroup>
+
+</Project>

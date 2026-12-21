@@ -1,0 +1,459 @@
+<UserControl x:Class="Freefall.Ui.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Freefall.Ui.ViewModels"
+             Focusable="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer x:Name="Scroller" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel Margin="20,2,20,16">
+
+                <!-- ============================== Header ============================== -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Viewbox Width="30" Height="30" VerticalAlignment="Center">
+                        <Canvas Width="64" Height="64">
+                            <Path Data="M6 4 L44 15 C55 18 62 28 62 38 C62 52 51 62 38 62 C27 62 18 55 15 45 Z"
+                                  Fill="{DynamicResource DropGradient}" />
+                            <Ellipse Canvas.Left="24" Canvas.Top="21.5" Width="18" Height="11" Fill="#59FFFFFF">
+                                <Ellipse.RenderTransform>
+                                    <RotateTransform Angle="-40" CenterX="9" CenterY="5.5" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Freefall" Style="{StaticResource TitleText}" />
+                        <Button x:Name="StatusChip" Style="{StaticResource StatusChipStyle}" Click="StatusChip_Click"
+                                Margin="-8,1,0,0" HorizontalAlignment="Left"
+                                ToolTip="Check the connection to the brain"
+                                AutomationProperties.Name="Connection status">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="StatusDot" Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,6,0"
+                                         Fill="{DynamicResource Ink3}" />
+                                <TextBlock x:Name="StatusText" Text="Ready" FontSize="11.5" Foreground="{DynamicResource Ink2}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}" Click="Settings_Click"
+                            ToolTip="Settings" AutomationProperties.Name="Settings" Content="&#xE713;" />
+                </Grid>
+
+                <!-- ============================== Ask ============================== -->
+                <Border x:Name="AskCard" CornerRadius="14" Background="{DynamicResource SurfaceSunken}"
+                        BorderThickness="1" BorderBrush="Transparent" Padding="14,10,8,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid VerticalAlignment="Center">
+                            <TextBlock x:Name="AskPlaceholder" Text="Ask Freefall to do something…" FontSize="13.5"
+                                       Foreground="{DynamicResource Placeholder}" VerticalAlignment="Center"
+                                       IsHitTestVisible="False" Margin="1,0,0,0" TextTrimming="CharacterEllipsis" />
+                            <TextBox x:Name="AskBox" Style="{StaticResource AskInputStyle}" MaxLength="2000"
+                                     TextChanged="AskBox_TextChanged" KeyDown="AskBox_KeyDown"
+                                     GotKeyboardFocus="AskBox_GotKeyboardFocus" LostKeyboardFocus="AskBox_LostKeyboardFocus"
+                                     AutomationProperties.Name="Task" />
+                        </Grid>
+                        <Button x:Name="SendButton" Grid.Column="1" Style="{StaticResource SendButtonStyle}"
+                                Click="Send_Click" ToolTip="Start (Enter)" AutomationProperties.Name="Start task"
+                                Margin="8,0,0,0" Content="&#xE724;" />
+                    </Grid>
+                </Border>
+
+                <!-- Example chips -->
+                <WrapPanel x:Name="ExamplesPanel" Margin="0,10,0,0">
+                    <Button Style="{StaticResource ChipButtonStyle}" Content="Summarize what's on my screen" Click="Example_Click" />
+                    <Button Style="{StaticResource ChipButtonStyle}" Content="Draft a reply to this message" Click="Example_Click" />
+                    <Button Style="{StaticResource ChipButtonStyle}" Content="What does this error mean?" Click="Example_Click" />
+                </WrapPanel>
+
+                <!-- ============================== Mode ============================== -->
+                <Border x:Name="ModePanel" Margin="0,12,0,0" Background="{DynamicResource SurfaceSunken}" CornerRadius="11" Padding="3">
+                    <UniformGrid Rows="1" Columns="4">
+                        <RadioButton x:Name="ModeDry" Content="Dry-run" GroupName="HomeMode" Style="{StaticResource SegmentRadioStyle}"
+                                     Checked="Mode_Checked" />
+                        <RadioButton x:Name="ModeBackground" Content="Background" GroupName="HomeMode" Style="{StaticResource SegmentRadioStyle}"
+                                     Checked="Mode_Checked" />
+                        <RadioButton x:Name="ModeGuide" Content="Guide" GroupName="HomeMode" Style="{StaticResource SegmentRadioStyle}"
+                                     Checked="Mode_Checked" />
+                        <RadioButton x:Name="ModeDrive" Content="Drive" GroupName="HomeMode" Style="{StaticResource SegmentRadioStyle}"
+                                     IsEnabled="False" ToolTip="Drive needs the app's consent flow, which the Windows preview does not have yet." />
+                    </UniformGrid>
+                </Border>
+                <TextBlock x:Name="ModeNote" Margin="6,8,6,0" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Ink2}" Text="Shows what it would do. Nothing is clicked." />
+
+                <!-- Target app picker (Background mode only) -->
+                <Grid x:Name="TargetAppRow" Margin="6,9,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Target app" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource Ink2}"
+                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button x:Name="TargetButton" Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Height="30"
+                            Padding="12,0,10,0" Click="TargetButton_Click" ToolTip="Pick the app Freefall may look at"
+                            AutomationProperties.Name="Target app">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="TargetButtonText" Text="Pick an app" MaxWidth="180" TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Margin="8,1,0,0"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource Ink3}" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="RefreshAppsButton" Grid.Column="2" Style="{StaticResource IconButtonStyle}" Width="28" Height="28"
+                            Margin="4,0,0,0" Click="RefreshApps_Click" ToolTip="Refresh the list of open apps"
+                            AutomationProperties.Name="Refresh apps" Content="&#xE72C;" FontSize="11" />
+                </Grid>
+
+                <!-- The list of open apps, in a popup that belongs to this window's visual tree -->
+                <Popup x:Name="AppPickerPopup" Placement="Bottom" PlacementTarget="{Binding ElementName=TargetButton}"
+                       StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="2">
+                    <Border Margin="10" Background="{DynamicResource MenuFlyout}" CornerRadius="11" Padding="5"
+                            BorderBrush="{DynamicResource HairlineStrong}" BorderThickness="1" MinWidth="240">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.30" Color="#000000" />
+                        </Border.Effect>
+                        <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="AppListPanel" />
+                        </ScrollViewer>
+                    </Border>
+                </Popup>
+
+                <!-- ============================== Consent card ============================== -->
+                <Border x:Name="ConsentCard" Margin="0,14,0,0" CornerRadius="14" Background="{DynamicResource SurfaceSunken}"
+                        BorderThickness="1" BorderBrush="{DynamicResource Canopy}" Padding="14" Visibility="Collapsed">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="22" Height="22" CornerRadius="11" Background="{DynamicResource HoldSoft}" VerticalAlignment="Center">
+                                <TextBlock Text="&#xE72E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
+                                           Foreground="{DynamicResource HoldDeep}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="Share this task with Freefall?" Style="{StaticResource HeadlineText}" FontSize="13.5"
+                                       Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Border Margin="0,10,0,0" Background="{DynamicResource Surface}" CornerRadius="9" Padding="10,8"
+                                BorderBrush="{DynamicResource Hairline}" BorderThickness="1">
+                            <TextBlock x:Name="ConsentTaskText" Style="{StaticResource BodyText}" TextTrimming="CharacterEllipsis"
+                                       MaxHeight="54" />
+                        </Border>
+
+                        <Grid Margin="0,11,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Sees" Style="{StaticResource ConsentLabelStyle}" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ConsentScopeText" Style="{StaticResource ConsentValueStyle}" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="With" Style="{StaticResource ConsentLabelStyle}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ConsentRecipientText" Style="{StaticResource ConsentValueStyle}" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Brain" Style="{StaticResource ConsentLabelStyle}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ConsentBrainText" Style="{StaticResource ConsentValueStyle}" />
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Stops" Style="{StaticResource ConsentLabelStyle}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ConsentStopsText" Style="{StaticResource ConsentValueStyle}" Margin="0" />
+                        </Grid>
+
+                        <Border x:Name="DemoNote" Visibility="Collapsed" Margin="0,8,0,0" Background="{DynamicResource SkySoft}"
+                                CornerRadius="8" Padding="10,7">
+                            <TextBlock x:Name="DemoNoteText" FontSize="11.5" Foreground="{DynamicResource Sky}" TextWrapping="Wrap"
+                                   Text="Demo mode is on: the engine uses a test screen. Nothing on your screen is captured, clicked or typed." />
+                        </Border>
+
+                        <TextBlock x:Name="ConsentHintText" Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource Ink3}" TextWrapping="Wrap"
+                                   Text="Windows draws a yellow border around what is shared. Press Esc twice to stop everything. Click another window first if an app running as administrator has focus." />
+
+                        <CheckBox x:Name="SessionRememberBox" Margin="0,12,0,0" Style="{StaticResource CheckBoxStyle}"
+                                  Content="Don't ask again until Freefall closes" />
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                            <Button x:Name="ConsentCancelButton" Content="Cancel" Style="{StaticResource SecondaryButtonStyle}"
+                                    Click="ConsentCancel_Click" Margin="0,0,8,0" />
+                            <Button x:Name="ConsentStartButton" Content="Share and start" Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="ConsentStart_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============================== Now / steps card ============================== -->
+                <Border x:Name="NowCard" Margin="0,14,0,0" Style="{StaticResource CardBorderStyle}" Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse x:Name="NowDot" Width="8" Height="8" Fill="{DynamicResource Canopy}" VerticalAlignment="Center"
+                                     Margin="0,0,7,0" />
+                            <TextBlock x:Name="NowTitle" Grid.Column="1" Text="Now" Style="{StaticResource HeadlineText}" VerticalAlignment="Center" />
+                            <Border Grid.Column="2" Background="{DynamicResource CanopySoft}" CornerRadius="6" Padding="6,1" Margin="8,0,0,0"
+                                    HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <TextBlock x:Name="NowModeText" Text="Dry-run" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource CanopyText}" />
+                            </Border>
+                            <TextBlock x:Name="ElapsedText" Grid.Column="3" Text="0:00" Style="{StaticResource MonoText}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Button x:Name="StopButton" Grid.Column="4" Style="{StaticResource StopButtonStyle}" Click="Stop_Click"
+                                    AutomationProperties.Name="Stop" ToolTip="Stop the run (kills the engine process)">
+                                <TextBlock x:Name="StopButtonText" Text="Stop" />
+                            </Button>
+                        </Grid>
+
+                        <TextBlock x:Name="NowTaskText" Style="{StaticResource CalloutText}" Margin="0,7,0,0" MaxHeight="36"
+                                   TextTrimming="CharacterEllipsis" />
+
+                        <ItemsControl x:Name="StepsList" Margin="0,10,0,0" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:StepVm}">
+                                    <Grid Margin="0,0,0,7">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="GlyphBg" Width="18" Height="18" CornerRadius="9" VerticalAlignment="Top"
+                                                Margin="0,1,8,0" Background="{DynamicResource Hairline}">
+                                            <TextBlock x:Name="GlyphText" Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="9.5" Foreground="{DynamicResource Ink3}" HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock x:Name="StepText" Text="{Binding Text}" FontSize="12.5" Foreground="{DynamicResource Ink}"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock x:Name="StepDetail" Text="{Binding Detail}" FontSize="11.5"
+                                                       Foreground="{DynamicResource Ink3}" TextWrapping="Wrap" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Done">
+                                            <Setter TargetName="GlyphBg" Property="Border.Background" Value="{DynamicResource LandedSoft}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Foreground" Value="{DynamicResource Landed}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Text" Value="&#xE73E;" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Active">
+                                            <Setter TargetName="GlyphBg" Property="Border.Background" Value="{DynamicResource CanopySoft}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Foreground" Value="{DynamicResource CanopyText}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Text" Value="&#xE768;" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Failed">
+                                            <Setter TargetName="GlyphBg" Property="Border.Background" Value="{DynamicResource CutawaySoft}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Foreground" Value="{DynamicResource Cutaway}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Text" Value="&#xE711;" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Warn">
+                                            <Setter TargetName="GlyphBg" Property="Border.Background" Value="{DynamicResource HoldSoft}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Foreground" Value="{DynamicResource HoldDeep}" />
+                                            <Setter TargetName="GlyphText" Property="TextBlock.Text" Value="&#xE7BA;" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Detail}" Value="">
+                                            <Setter TargetName="StepDetail" Property="UIElement.Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Button x:Name="LogToggle" Style="{StaticResource LinkButtonStyle}" HorizontalAlignment="Left"
+                                Margin="-4,0,0,0" Click="LogToggle_Click" Content="Show log" FontSize="11.5"
+                                ToolTip="Every line the engine printed" />
+                        <Border x:Name="LogBox" Visibility="Collapsed" Margin="0,6,0,0" Background="{DynamicResource Surface}"
+                                CornerRadius="8" Padding="10,8" BorderBrush="{DynamicResource Hairline}" BorderThickness="1">
+                            <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <TextBlock x:Name="LogText" Style="{StaticResource MonoText}" TextWrapping="Wrap" FontSize="10.5" />
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============================== Answer card ============================== -->
+                <Border x:Name="AnswerCard" Margin="0,12,0,0" CornerRadius="14" Background="{DynamicResource SurfaceSunken}"
+                        BorderBrush="{DynamicResource HairlineStrong}" BorderThickness="1" Padding="14" Visibility="Collapsed">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse x:Name="AnswerDot" Width="8" Height="8" Fill="{DynamicResource Landed}" VerticalAlignment="Center"
+                                     Margin="0,0,7,0" />
+                            <TextBlock x:Name="AnswerTitle" Grid.Column="1" Text="Landed" Style="{StaticResource HeadlineText}" FontSize="13.5" />
+                            <TextBlock x:Name="AnswerMeta" Grid.Column="2" Style="{StaticResource MonoText}" Margin="10,0,0,0"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <Button x:Name="CopyButton" Grid.Column="3" Content="Copy" Style="{StaticResource AccentLinkButtonStyle}"
+                                    Click="Copy_Click" ToolTip="Copy the answer" Margin="0,0,-4,0" />
+                        </Grid>
+                        <TextBox x:Name="AnswerText" Style="{StaticResource AnswerTextBoxStyle}" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- ============================== Error card ============================== -->
+                <Border x:Name="ErrorCard" Margin="0,12,0,0" CornerRadius="14" Background="{DynamicResource CutawaySoft}"
+                        BorderBrush="{DynamicResource Cutaway}" BorderThickness="1" Padding="13" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource Surface}" VerticalAlignment="Top"
+                                Margin="0,1,8,0">
+                            <TextBlock Text="&#xE783;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                       Foreground="{DynamicResource Cutaway}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock x:Name="ErrorTitle" Text="Did not finish" Style="{StaticResource HeadlineText}" FontSize="13" />
+                            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Ink}" Margin="0,3,0,0" />
+                            <TextBlock x:Name="ErrorHint" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Ink2}" Margin="0,5,0,0"
+                                       Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ============================== Recent ============================== -->
+                <StackPanel x:Name="RecentPanel" Margin="0,16,0,0" Visibility="Collapsed">
+                    <Grid Margin="2,0,2,4">
+                        <TextBlock Text="Recent" Style="{StaticResource SectionText}" VerticalAlignment="Center" />
+                        <Button x:Name="SeeAllButton" Style="{StaticResource LinkButtonStyle}" Content="See all" HorizontalAlignment="Right"
+                                Click="SeeAll_Click" Margin="0,0,-4,0" FontSize="11.5" />
+                    </Grid>
+                    <ItemsControl x:Name="RecentItems" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:HistoryVm}">
+                                <Button Style="{StaticResource RowButtonStyle}" Click="Recent_Click" Margin="-6,0" MinHeight="42"
+                                        HorizontalContentAlignment="Stretch">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="GlyphBg" Width="18" Height="18" CornerRadius="9" VerticalAlignment="Center"
+                                                Margin="0,0,8,0" Background="{DynamicResource Hairline}">
+                                            <TextBlock x:Name="GlyphText" Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                       FontSize="9.5" Foreground="{DynamicResource Ink3}" HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontSize="12.5" Foreground="{DynamicResource Ink}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Ink3}"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding AgoText}" FontSize="11" Foreground="{DynamicResource Ink3}"
+                                                   VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </Grid>
+                                </Button>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Done">
+                                        <Setter TargetName="GlyphBg" Property="Border.Background" Value="{DynamicResource LandedSoft}" />
+                                        <Setter TargetName="GlyphText" Property="TextBlock.Foreground" Value="{DynamicResource Landed}" />
+                                        <Setter TargetName="GlyphText" Property="TextBlock.Text" Value="&#xE73E;" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Warn">
+                                        <Setter TargetName="GlyphBg" Property="Border.Background" Value="{DynamicResource HoldSoft}" />
+                                        <Setter TargetName="GlyphText" Property="TextBlock.Foreground" Value="{DynamicResource HoldDeep}" />
+                                        <Setter TargetName="GlyphText" Property="TextBlock.Text" Value="&#xE7BA;" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Kind}" Value="Failed">
+                                        <Setter TargetName="GlyphBg" Property="Border.Background" Value="{DynamicResource CutawaySoft}" />
+                                        <Setter TargetName="GlyphText" Property="TextBlock.Foreground" Value="{DynamicResource Cutaway}" />
+                                        <Setter TargetName="GlyphText" Property="TextBlock.Text" Value="&#xE711;" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <!-- ============================== Empty-state intro ============================== -->
+                <Border x:Name="IntroCard" Margin="0,16,0,0" Style="{StaticResource CardBorderStyle}" Padding="14,12">
+                    <StackPanel>
+                        <TextBlock Text="How it works" Style="{StaticResource SectionText}" Margin="0,0,0,10" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource CanopySoft}" VerticalAlignment="Top">
+                                <TextBlock Text="1" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource CanopyText}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Margin="9,1,0,0" FontSize="12.5" Foreground="{DynamicResource Ink2}" TextWrapping="Wrap"
+                                       Text="Type what you want done, in your own words." />
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource CanopySoft}" VerticalAlignment="Top">
+                                <TextBlock Text="2" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource CanopyText}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Margin="9,1,0,0" FontSize="12.5" Foreground="{DynamicResource Ink2}" TextWrapping="Wrap"
+                                       Text="Pick how much Freefall may do: show you, act in one app, or guide you." />
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource CanopySoft}" VerticalAlignment="Top">
+                                <TextBlock Text="3" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource CanopyText}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Margin="9,1,0,0" FontSize="12.5" Foreground="{DynamicResource Ink2}" TextWrapping="Wrap"
+                                       Text="Watch each step, then stop any time with Stop or by pressing Esc twice." />
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource Hairline}" Margin="0,11,0,9" />
+                        <TextBlock Text="Freefall never looks at your screen until you accept the card that asks." FontSize="11.5"
+                                   Foreground="{DynamicResource Ink3}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ============================== Footer ============================== -->
+        <Border Grid.Row="1" BorderBrush="{DynamicResource Hairline}" BorderThickness="0,1,0,0" Padding="16,6,12,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="EngineDot" Width="6" Height="6" Fill="{DynamicResource Landed}" VerticalAlignment="Center"
+                             Margin="2,0,6,0" />
+                    <TextBlock x:Name="EngineFooterText" Text="Engine ready" Style="{StaticResource CaptionText}" FontWeight="Normal"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="180" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="History" Style="{StaticResource LinkButtonStyle}" Click="History_Click" />
+                <Button Grid.Column="2" Content="Settings" Style="{StaticResource LinkButtonStyle}" Click="Settings_Click" Margin="2,0,0,0" />
+                <Button Grid.Column="3" Content="Quit" Style="{StaticResource LinkButtonStyle}" Click="Quit_Click" Margin="2,0,0,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

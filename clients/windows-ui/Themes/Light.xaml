@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        Freefall design tokens, light mode. Carried over from the Mac app
+        (app/Sources/FreefallClient/UI/Theme.swift and OnboardingStyle.swift) so
+        the two apps read as one product: orange canopy accent, sunken cards,
+        quiet ink levels. Text pairs were checked at WCAG AA on Surface and
+        SurfaceSunken; ink3 is only used for captions and hints.
+        ThemeManager swaps this whole dictionary for Dark.xaml / HighContrast.xaml.
+    -->
+    <SolidColorBrush x:Key="Ink" Color="#15171C" />
+    <SolidColorBrush x:Key="Ink2" Color="#5A606C" />
+    <SolidColorBrush x:Key="Ink3" Color="#676D79" />
+    <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceSunken" Color="#F2F3F5" />
+    <SolidColorBrush x:Key="Card" Color="#F2F3F5" />
+    <SolidColorBrush x:Key="Canopy" Color="#FF6233" />
+    <SolidColorBrush x:Key="CanopyHi" Color="#FF8F61" />
+    <SolidColorBrush x:Key="CanopyDeep" Color="#E34A1C" />
+    <SolidColorBrush x:Key="CanopySoft" Color="#1FFF6233" />
+    <SolidColorBrush x:Key="CanopyText" Color="#B33A10" />
+    <SolidColorBrush x:Key="Sky" Color="#1E56B8" />
+    <SolidColorBrush x:Key="Hold" Color="#E09600" />
+    <SolidColorBrush x:Key="HoldDeep" Color="#A86A00" />
+    <SolidColorBrush x:Key="Cutaway" Color="#C22043" />
+    <SolidColorBrush x:Key="CutawaySoft" Color="#1FC22043" />
+    <SolidColorBrush x:Key="HoldSoft" Color="#24F2A600" />
+    <SolidColorBrush x:Key="SkySoft" Color="#1F3F82F0" />
+    <SolidColorBrush x:Key="Landed" Color="#127A50" />
+    <SolidColorBrush x:Key="LandedSoft" Color="#1F127A50" />
+    <SolidColorBrush x:Key="Hairline" Color="#1A15171C" />
+    <SolidColorBrush x:Key="HairlineStrong" Color="#2E15171C" />
+    <SolidColorBrush x:Key="Placeholder" Color="#676D79" />
+    <SolidColorBrush x:Key="Selection" Color="#59FF6233" />
+    <SolidColorBrush x:Key="ActionText" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="MenuFlyout" Color="#FFFFFF" />
+    <LinearGradientBrush x:Key="DropGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF9A6A" Offset="0" />
+        <GradientStop Color="#FF6A35" Offset="0.55" />
+        <GradientStop Color="#E8532B" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#CF4215" Offset="0" />
+        <GradientStop Color="#B8370E" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>
