@@ -1,10 +1,10 @@
 #!/bin/sh
 # Install Freefall, the open-source voice and screen agent, in one line:
 #
-#   curl -fsSL https://walidboulanouar.github.io/freefall/install.sh | sh
+#   curl -fsSL https://mohammad-sheikh-shahinur-rahman.github.io/Freefall/install.sh | sh
 #
 # macOS 14+: downloads Freefall-macOS.dmg from the latest release of
-# https://github.com/walidboulanouar/freefall, checks it against SHA256SUMS from the same release, copies
+# https://github.com/mohammad-sheikh-shahinur-rahman/Freefall, checks it against SHA256SUMS.txt from the same release, copies
 # Freefall.app to /Applications (or ~/Applications when /Applications is not
 # writable), clears the download quarantine flag on that app only, and opens it.
 # Linux: puts the AppImage in ~/.local/bin/freefall after the same check.
@@ -20,11 +20,11 @@
 #   FREEFALL_OS, FREEFALL_ARCH   override uname (tests)
 set -eu
 
-REPO='walidboulanouar/freefall'
+REPO='mohammad-sheikh-shahinur-rahman/Freefall'
 DMG_NAME=Freefall-macOS.dmg
 APPIMAGE_NAME=Freefall-linux-x86_64.AppImage
-MSI_NAME=Freefall-windows-x64.msi
-SUMS_NAME=SHA256SUMS
+MSI_NAME=Freefall-Setup-0.3.0-x64.exe
+SUMS_NAME=SHA256SUMS.txt
 
 TMP=""
 MNT=""
@@ -71,7 +71,7 @@ sha256_of() {
   fi
 }
 
-# verify <file> <name>: the file's SHA-256 must equal the line for <name> in SHA256SUMS.
+# verify <file> <name>: the file's SHA-256 must equal the line for <name> in SHA256SUMS.txt.
 verify() {
   expected=$(awk -v n="$2" '{ f = $2; sub(/^\*/, "", f); if (f == n) { print tolower($1); exit } }' "$TMP/$SUMS_NAME")
   [ -n "$expected" ] || fail "$2 is not listed in $SUMS_NAME; nothing was installed"
