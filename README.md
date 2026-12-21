@@ -179,6 +179,7 @@ make check-windows # Rust Windows client type-check
 
 ## Credits
 
+- Original Freefall project: [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall)
 - Freefall is an open-source project under the MIT License.
 - Windows desktop app and EXE installer: **Mohammad Sheikh Shahinur Rahman**.
 
